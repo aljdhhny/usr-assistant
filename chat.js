@@ -11,6 +11,9 @@
       if (/^https?:\/\//i.test(trimmedUrl)) {
         portalLink.href = trimmedUrl;
         portalLink.hidden = false;
+        if (portalLink.parentElement) {
+          portalLink.parentElement.classList.add("has-portal");
+        }
       }
     }
     if (!cfg || !cfg.apiBase || !cfg.apiKey) {
@@ -36,6 +39,8 @@
     s.setAttribute("data-language", cfg.language || "auto");
     s.setAttribute("data-primary-color", cfg.primaryColor || "#133b6e");
     s.setAttribute("data-mode", "page");
+    s.setAttribute("data-title-ar", "جامعة إقليم سبأ — المساعد الجامعي الذكي");
+    s.setAttribute("data-title-en", "USR Smart Assistant");
     s.setAttribute("data-container", "#chat-mount");
     s.setAttribute("data-tracking", cfg.tracking ? "true" : "false");
     if (cfg.trackerSrc && typeof cfg.trackerSrc === "string") {

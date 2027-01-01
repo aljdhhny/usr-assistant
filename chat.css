@@ -71,6 +71,17 @@ html, body {
 }
 
 @media (max-width: 600px) {
-  .page-shell { padding: 0; gap: 0; }
-  .top-bar { border-radius: 0; }
+  .page-shell {
+    padding: 0;
+    gap: 0;
+    height: 100dvh;
+    max-width: 100%;
+  }
+  .top-bar {
+    border-radius: 0;
+    padding: 8px 12px;
+  }
+  .top-bar:not(.has-portal) {
+    display: none;
+  }
 }

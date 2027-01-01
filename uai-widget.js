@@ -32,10 +32,11 @@
       ar: {
         openLbl: "فتح نافذة المساعد الجامعي", closeLbl: "إغلاق المحادثة", newChat: "محادثة جديدة",
         langBtn: "EN", langLbl: "التبديل إلى الإنجليزية",
-        ph: "اكتب سؤالك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)", send: "إرسال",
+        ph: "اكتب سؤالك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)", phMob: "اكتب سؤالك هنا...", send: "إرسال",
         disc: "الإجابات مستندة إلى المصادر الرسمية للجامعة وقد تتطلب التأكيد الرسمي.",
         welcome: "مرحباً بك في المساعد الجامعي الذكي لجامعة إقليم سبأ. اسألني عن الكليات والأقسام والمقررات والجداول أو اللوائح الأكاديمية.",
         suggTtl: "أسئلة مقترحة:", suggRefresh: "تحديث الأسئلة", suggRefreshLbl: "عرض أسئلة مقترحة أخرى من بنك الأسئلة",
+        suggShow: "إظهار", suggHide: "إخفاء",
         typingFast: "جارٍ التحقق من بنك الأسئلة...", typing: "جاري البحث في المصادر...",
         unapproved: "هذا ما يطابق سؤالك ولكن لم يتم اعتماد الجواب",
         approvedBadge: "✓ إجابة معتمدة",
@@ -57,10 +58,11 @@
       en: {
         openLbl: "Open University Smart Assistant", closeLbl: "Close chat", newChat: "New conversation",
         langBtn: "عربي", langLbl: "Switch to Arabic",
-        ph: "Ask your question... (Enter to send, Shift+Enter for new line)", send: "Send",
+        ph: "Ask your question... (Enter to send, Shift+Enter for new line)", phMob: "Ask your question...", send: "Send",
         disc: "Answers come from official university sources and may require confirmation.",
         welcome: "Welcome to the University of Saba Region Smart Assistant. Ask about faculties, departments, courses, schedules, or academic regulations.",
         suggTtl: "Suggested questions:", suggRefresh: "More questions", suggRefreshLbl: "Load different suggested questions from the Q&A bank",
+        suggShow: "Show", suggHide: "Hide",
         typingFast: "Checking Q&A bank...", typing: "Searching indexed sources...",
         unapproved: "This matches your question, but the answer has not been approved yet.",
         approvedBadge: "✓ Approved answer",
@@ -89,7 +91,7 @@
 
     var st = {
       lang: pickLang(), open: cfg.mode === "page", busy: false, booted: false, destroyed: false,
-      loaded: false, hasMsg: false, maxLen: 1000, wAr: "", wEn: "", sugg: [], shownIds: [], suggBusy: false, cid: "", pendAsk: null, srcTimer: null,
+      loaded: false, hasMsg: false, maxLen: 1000, wAr: "", wEn: "", sugg: [], shownIds: [], suggBusy: false, suggCollapsed: false, cid: "", pendAsk: null, srcTimer: null,
       lastRef: null, lastReplyAt: 0, dwellSentFor: "", askStartedAt: 0
     };
 
@@ -313,7 +315,7 @@
       ".u-fta{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--b);border-radius:6px;font:12.5px/1.4 inherit;resize:vertical}" +
       ".u-fa{display:flex;gap:6px;justify-content:flex-end}" +
       ".u-bs{background:var(--p);color:#fff;border:0;border-radius:6px;padding:5px 10px;font:600 12px inherit;cursor:pointer}.u-bs.x{background:#e5e7eb;color:#1f2937}" +
-      ".u-sg{display:flex;flex-direction:column;gap:6px;background:#f8fafc;border-top:1px solid var(--b);padding:8px 12px;flex-shrink:0;max-height:136px;overflow-y:auto}.u-r:not(.mp) .u-sg{max-height:108px}.u-sgh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.u-sgt{font-size:12px;font-weight:600;color:var(--m)}.u-sgr{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#143662;border:1px solid #bfd0e6;border-radius:999px;padding:3px 9px;font:600 11.5px inherit;cursor:pointer;transition:background-color .14s,border-color .14s}.u-sgr:hover:not(:disabled){background:#e8f0fb;border-color:var(--p)}.u-sgr:disabled{opacity:.6;cursor:wait}.u-sgr.sp svg{animation:uSp .7s linear infinite}@keyframes uSp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.u-sgl{display:flex;flex-wrap:wrap;gap:5px}" +
+      ".u-sg{display:flex;flex-direction:column;gap:6px;background:#f8fafc;border-top:1px solid var(--b);padding:8px 12px;flex-shrink:0;max-height:136px;overflow-y:auto}.u-sg.cl{max-height:none;overflow:visible;padding:6px 12px}.u-r:not(.mp) .u-sg{max-height:108px}.u-sgh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.u-sga{display:inline-flex;align-items:center;gap:6px}.u-sgt{font-size:12px;font-weight:600;color:var(--m)}.u-sgr{display:inline-flex;align-items:center;gap:4px;background:#fff;color:#143662;border:1px solid #bfd0e6;border-radius:999px;padding:3px 9px;font:600 11.5px inherit;cursor:pointer;transition:background-color .14s,border-color .14s}.u-sgr:hover:not(:disabled){background:#e8f0fb;border-color:var(--p)}.u-sgr:disabled{opacity:.6;cursor:wait}.u-sgr.sp svg{animation:uSp .7s linear infinite}@keyframes uSp{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}.u-sgl{display:flex;flex-wrap:wrap;gap:5px}" +
       ".u-ch{background:#fff;color:#0f294a;border:1px solid #bfd0e6;border-radius:999px;padding:4px 10px;font:12px inherit;cursor:pointer;text-align:start}" +
       ".u-ch:hover:not(:disabled){background:#e8f0fb;border-color:var(--p)}.u-ch:disabled{opacity:.55;cursor:not-allowed}" +
       ".u-tp{display:inline-flex;align-items:center;gap:6px;color:var(--m);font-size:12.5px}.u-ds{display:inline-flex;gap:3px}" +
@@ -326,6 +328,7 @@
       ".u-ta:disabled{background:#f3f4f6;color:#6b7280}" +
       ".u-sd{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:700 13px inherit;cursor:pointer;min-height:40px;flex-shrink:0}.u-sd:disabled{opacity:.5;cursor:not-allowed}" +
       ".u-mr{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--m)}.u-ov{color:#b91c1c;font-weight:700}.u-ie{color:#b91c1c}" +
+      "@media (max-width:600px){.u-r.mp .u-pn{border-radius:0;border:0;box-shadow:none}.u-hd{padding:10px 12px}.u-tt{font-size:14px}.u-dc{padding:5px 10px;font-size:11px}.u-ms{padding:10px 10px}.u-m.b{width:98%;max-width:98%}.u-bb{font-size:14px}.u-sg{padding:7px 10px;max-height:150px}.u-ft{padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))}.u-ta{font-size:16px;min-height:42px;padding:8px 10px}.u-sd{min-height:42px;padding:9px 14px}}" +
       "@media (max-width:480px){.u-r:not(.mp).op{inset:0!important;bottom:0!important}.u-r:not(.mp) .u-pn{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;border:0;margin:0}.u-r:not(.mp).op .u-l{display:none}}" +
       "@media (prefers-reduced-motion:reduce){.u-l{transition:none}.u-dt{animation:none;opacity:.7}.u-sgr.sp svg{animation:none}}";
 
@@ -343,6 +346,7 @@
       clr(sWrap);
       if (!st.sugg.length) { sWrap.hidden = true; return; }
       sWrap.hidden = false;
+      sWrap.className = "u-sg" + (st.suggCollapsed ? " cl" : "");
       var refIco = ico(["M21 12a9 9 0 1 1-2.64-6.36", "M21 3v6h-6"], 13);
       var refBtn = el("button", {
         type: "button",
@@ -350,14 +354,22 @@
         disabled: st.suggBusy,
         title: tr("suggRefreshLbl"),
         "aria-label": tr("suggRefreshLbl"),
-        onClick: function () { trk("widget-refresh-suggestions"); fetchSugg(true); }
+        onClick: function () { st.suggCollapsed = false; trk("widget-refresh-suggestions"); fetchSugg(true); }
       }, refIco, el("span", { text: tr("suggRefresh") }));
-      var head = el("div", { cls: "u-sgh" }, el("div", { cls: "u-sgt", text: tr("suggTtl") }), refBtn);
+      var togBtn = el("button", {
+        type: "button",
+        cls: "u-sgr",
+        "aria-expanded": String(!st.suggCollapsed),
+        text: st.suggCollapsed ? ("\u25BE " + tr("suggShow")) : ("\u25B4 " + tr("suggHide")),
+        onClick: function () { st.suggCollapsed = !st.suggCollapsed; renderSugg(); }
+      });
+      var head = el("div", { cls: "u-sgh" }, el("div", { cls: "u-sgt", text: tr("suggTtl") }), el("div", { cls: "u-sga" }, refBtn, togBtn));
+      sWrap.appendChild(head);
+      if (st.suggCollapsed) return;
       var list = el("div", { cls: "u-sgl" });
       st.sugg.forEach(function (q) {
         list.appendChild(el("button", { type: "button", cls: "u-ch", disabled: st.busy, text: q, onClick: function () { trk("widget-suggestion"); askQ(q, false); } }));
       });
-      sWrap.appendChild(head);
       sWrap.appendChild(list);
     };
 
@@ -441,7 +453,7 @@
       if (clsBtn) { clsBtn.setAttribute("title", tr("closeLbl")); clsBtn.setAttribute("aria-label", tr("closeLbl")); }
       if (lBtn) lBtn.setAttribute("aria-label", tr("openLbl"));
       dscEl.textContent = tr("disc");
-      ta.setAttribute("placeholder", tr("ph")); ta.setAttribute("dir", dr);
+      ta.setAttribute("placeholder", (W.innerWidth || 1024) <= 600 ? tr("phMob") : tr("ph")); ta.setAttribute("dir", dr);
       sBtn.textContent = tr("send"); updCnt();
       if (!st.hasMsg) renderWelcome();
       else renderSugg();
@@ -582,6 +594,10 @@
       flushDwell();
       if (!retry) {
         st.hasMsg = true;
+        if ((W.innerWidth || 1024) <= 600 && !st.suggCollapsed) {
+          st.suggCollapsed = true;
+          renderSugg();
+        }
         msgs.appendChild(el("div", { cls: "u-m u" }, el("div", { cls: "u-bb", dir: dirOf(q, st.lang), text: q })));
         scrollB();
       }
@@ -699,7 +715,7 @@
 
       ttlEl = el("h2", { cls: "u-tt" });
       lngBtn = el("button", { type: "button", cls: "u-hb", onClick: function () { st.lang = st.lang === "ar" ? "en" : "ar"; try { W.localStorage.setItem(LNG_K, st.lang); } catch (_) {} trk("widget-lang-toggle"); syncLang(); } });
-      newBtn = el("button", { type: "button", cls: "u-hb", onClick: function () { if (st.busy) return; flushDwell(); if (st.lastRef) sendSig("NEW_CHAT_RESET", st.lastRef, null); st.cid = ""; st.hasMsg = false; st.lastRef = null; st.lastReplyAt = 0; st.dwellSentFor = ""; trk("widget-new-chat"); renderWelcome(); fetchSugg(false); ta.focus(); } }, ico(["M12 5v14", "M5 12h14"], 15));
+      newBtn = el("button", { type: "button", cls: "u-hb", onClick: function () { if (st.busy) return; flushDwell(); if (st.lastRef) sendSig("NEW_CHAT_RESET", st.lastRef, null); st.cid = ""; st.hasMsg = false; st.suggCollapsed = false; st.lastRef = null; st.lastReplyAt = 0; st.dwellSentFor = ""; trk("widget-new-chat"); renderWelcome(); fetchSugg(false); ta.focus(); } }, ico(["M12 5v14", "M5 12h14"], 15));
       var ha = [lngBtn, newBtn];
       if (cfg.mode === "floating") { clsBtn = el("button", { type: "button", cls: "u-hb", onClick: closeP }, ico(["M18 6L6 18", "M6 6l12 12"], 16)); ha.push(clsBtn); }
       var hdr = el("div", { cls: "u-hd" }, el("div", { cls: "u-tw" }, ico("M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", 18), ttlEl), el("div", { cls: "u-ha" }, ha));
