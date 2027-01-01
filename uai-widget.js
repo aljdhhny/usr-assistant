@@ -597,21 +597,23 @@
       ".u-hb:hover{background:rgba(255,255,255,.28)}" +
       ".u-dc{background:#eef4fb;color:#1e3a5f;border-bottom:1px solid var(--b);padding:6px 12px;font-size:11.5px;flex-shrink:0}" +
       ".u-ms{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f4f7fb}" +
-      ".u-m{display:flex;flex-direction:column;max-width:92%}.u-m.u{align-self:flex-end}.u-m.b{align-self:flex-start;width:94%;max-width:94%}" +
-      ".u-bb{padding:10px 12px;border-radius:12px;overflow-wrap:anywhere;font-size:13.5px}" +
+      ".u-m{display:flex;flex-direction:column;max-width:92%;min-width:0}.u-m.u{align-self:flex-end}.u-m.b{align-self:flex-start;width:94%;max-width:94%;min-width:0}" +
+      ".u-bb{padding:10px 12px;border-radius:12px;overflow-wrap:anywhere;font-size:13.5px;min-width:0}" +
       ".u-m.u .u-bb{background:var(--p);color:#fff;border-end-end-radius:4px}" +
       ".u-m.b .u-bb{background:#fff;color:#111827;border:1px solid var(--b);border-end-start-radius:4px}" +
       ".u-m.e .u-bb{background:#fef2f2;color:#7f1d1d;border:1px solid #fecaca}" +
       ".u-p{margin:0 0 6px}.u-p:last-child{margin-bottom:0}.u-ul{margin:4px 0 6px;padding-inline-start:20px}.u-a{color:#0b57d0;text-decoration:underline}" +
-      ".u-twrap{margin:8px 0;border:1px solid var(--b);border-radius:10px;overflow:hidden;background:#fff}" +
-      ".u-tbar{padding:5px 10px;background:#eef4fb;color:#1e3a5f;font-size:11.5px;font-weight:700;border-bottom:1px solid var(--b)}" +
-      ".u-tsc{width:100%;overflow-x:auto;overflow-y:auto;max-height:360px;-webkit-overflow-scrolling:touch}" +
-      ".u-tbl{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45;text-align:start}" +
-      ".u-tbl thead th{position:sticky;top:0;z-index:2;background:#133b6e;color:#fff;font-weight:700;padding:8px 10px;white-space:nowrap;border-bottom:1px solid #0e2c54;text-align:start}" +
-      ".u-tbl tbody td{padding:7px 10px;border-bottom:1px solid #e6edf5;vertical-align:top;color:#111827}" +
+      ".u-twrap{margin:8px 0;max-width:100%;border:1px solid var(--b);border-radius:10px;overflow:hidden;background:#fff;overflow-wrap:normal;word-break:normal}" +
+      ".u-tbar{padding:6px 10px;background:#eef4fb;color:#1e3a5f;font-size:11.5px;font-weight:700;border-bottom:1px solid var(--b)}" +
+      ".u-tsc{width:100%;max-width:100%;overflow-x:auto;overflow-y:auto;max-height:360px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#94a3b8 #f1f5f9}" +
+      ".u-tsc::-webkit-scrollbar{height:8px;width:8px}.u-tsc::-webkit-scrollbar-track{background:#f1f5f9}.u-tsc::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:999px}" +
+      ".u-tbl{width:max-content;min-width:100%;border-collapse:collapse;font-size:13px;line-height:1.5;text-align:start;overflow-wrap:normal;word-break:normal}" +
+      ".u-tbl thead th{position:sticky;top:0;z-index:2;background:#133b6e;color:#fff;font-weight:700;padding:8px 12px;white-space:nowrap;border-bottom:1px solid #0e2c54;text-align:start}" +
+      ".u-tbl tbody td{padding:8px 12px;border-bottom:1px solid #e6edf5;vertical-align:top;color:#111827;min-width:130px;max-width:250px;white-space:normal;overflow-wrap:break-word;word-break:normal}" +
+      ".u-tbl tbody td:first-child{min-width:200px;max-width:270px;font-weight:600}" +
       ".u-tbl tbody tr:nth-child(even){background:#f8fafc}" +
       ".u-tbl tbody tr:hover{background:#eef4fb}" +
-      ".u-tbl td.u-nw{white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}" +
+      ".u-tbl td.u-nw{min-width:auto;max-width:none;white-space:nowrap;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}" +
       ".u-wrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.u-wtxt{flex:1 1 200px;min-width:0}" +
       ".u-tbtn{display:inline-flex;align-items:center;gap:6px;background:#eaf2fd;color:var(--p);border:1px solid #b6ccea;border-radius:999px;padding:6px 13px;font:700 12.5px inherit;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s}" +
       ".u-tbtn:hover{background:var(--p);color:#fff;border-color:var(--p)}" +
