@@ -978,11 +978,22 @@
       msgs.appendChild(el("div", { cls: "u-m b e" }, bb)); scrollB();
     };
 
-    var askQ = function (raw, retry) {
+    var isTouchLike = function () {
+      try {
+        return (W.matchMedia && W.matchMedia("(pointer: coarse)").matches) || (W.innerWidth || 1024) <= 768;
+      } catch (_) {
+        return (W.innerWidth || 1024) <= 768;
+      }
+    };
+
+    var askQ = function (raw, retry, fromInput) {
       if (st.busy || st.destroyed) return;
       var q = String(raw || "").trim(); iErr.textContent = "";
       if (q.length < 2) { iErr.textContent = tr("eShort"); return; }
       if (q.length > st.maxLen) { iErr.textContent = tr("eLong").replace("{max}", String(st.maxLen)); return; }
+      if (!fromInput || isTouchLike()) {
+        try { if (ta) ta.blur(); } catch (_) {}
+      }
       flushDwell();
       if (!retry) {
         st.hasMsg = true;
@@ -1032,7 +1043,9 @@
         if (d && d.referral) bb.appendChild(mkRef(d.referral, msgRef));
         if (msgRef) bb.appendChild(mkFb(msgRef, q, ansTxt, rawCites, al, markCopied, markSavedImg));
         msgs.appendChild(el("div", { cls: "u-m b" }, bb)); scrollB();
-        ta.focus();
+        if (fromInput && !isTouchLike()) {
+          try { ta.focus(); } catch (_) {}
+        }
       }).catch(function (e) {
         st.askStartedAt = 0; setBusy(false); sendPresence(D.visibilityState === "hidden" ? "IDLE" : "ACTIVE"); var k = e && e.kind;
         if (k === "auth") addErr(tr("eAuth"), null);
@@ -1048,7 +1061,9 @@
       st.open = true; panel.hidden = false; root.classList.add("op");
       if (lBtn) lBtn.setAttribute("aria-expanded", "true");
       loadInit(); trk("widget-open");
-      W.setTimeout(function () { try { ta.focus(); } catch (_) {} }, 30);
+      if (!isTouchLike()) {
+        W.setTimeout(function () { try { ta.focus(); } catch (_) {} }, 30);
+      }
     };
     var closeP = function () {
       if (st.destroyed || !panel || cfg.mode === "page") return;
@@ -1138,17 +1153,17 @@
 
       ttlEl = el("h2", { cls: "u-tt" });
       lngBtn = el("button", { type: "button", cls: "u-hb", onClick: function () { st.lang = st.lang === "ar" ? "en" : "ar"; try { W.localStorage.setItem(LNG_K, st.lang); } catch (_) {} trk("widget-lang-toggle"); syncLang(); } });
-      newBtn = el("button", { type: "button", cls: "u-hb", onClick: function () { if (st.busy) return; flushDwell(); if (st.lastRef) sendSig("NEW_CHAT_RESET", st.lastRef, null); st.cid = ""; st.hasMsg = false; st.suggCollapsed = false; st.lastRef = null; st.lastReplyAt = 0; st.dwellSentFor = ""; trk("widget-new-chat"); renderWelcome(); fetchSugg(false); ta.focus(); } }, ico(["M12 5v14", "M5 12h14"], 15));
+      newBtn = el("button", { type: "button", cls: "u-hb", onClick: function () { if (st.busy) return; flushDwell(); if (st.lastRef) sendSig("NEW_CHAT_RESET", st.lastRef, null); st.cid = ""; st.hasMsg = false; st.suggCollapsed = false; st.lastRef = null; st.lastReplyAt = 0; st.dwellSentFor = ""; trk("widget-new-chat"); renderWelcome(); fetchSugg(false); if (!isTouchLike()) { try { ta.focus(); } catch (_) {} } } }, ico(["M12 5v14", "M5 12h14"], 15));
       var ha = [lngBtn, newBtn];
       if (cfg.mode === "floating") { clsBtn = el("button", { type: "button", cls: "u-hb", onClick: closeP }, ico(["M18 6L6 18", "M6 6l12 12"], 16)); ha.push(clsBtn); }
       var hdr = el("div", { cls: "u-hd" }, el("div", { cls: "u-tw" }, ico("M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z", 18), ttlEl), el("div", { cls: "u-ha" }, ha));
       dscEl = el("div", { cls: "u-dc" });
       msgs = el("div", { cls: "u-ms", role: "log", "aria-live": "polite", "aria-relevant": "additions" });
       sWrap = el("div", { cls: "u-sg", hidden: true });
-      ta = el("textarea", { cls: "u-ta", rows: "1", onInput: function () { grow(); updCnt(); }, onKeydown: function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askQ(ta.value, false); } } });
+      ta = el("textarea", { cls: "u-ta", rows: "1", onInput: function () { grow(); updCnt(); }, onKeydown: function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); askQ(ta.value, false, true); } } });
       sBtn = el("button", { type: "submit", cls: "u-sd" });
       iErr = el("span", { cls: "u-ie" }); cntEl = el("span");
-      var ft = el("div", { cls: "u-ft" }, el("form", { cls: "u-fm", onSubmit: function (e) { e.preventDefault(); askQ(ta.value, false); } }, ta, sBtn), el("div", { cls: "u-mr" }, iErr, cntEl));
+      var ft = el("div", { cls: "u-ft" }, el("form", { cls: "u-fm", onSubmit: function (e) { e.preventDefault(); askQ(ta.value, false, true); } }, ta, sBtn), el("div", { cls: "u-mr" }, iErr, cntEl));
       panel = el("section", { cls: "u-pn", id: "u-pn", role: cfg.mode === "floating" ? "dialog" : "region", "aria-modal": cfg.mode === "floating" ? "true" : "false", "aria-label": cfg.titleAr, hidden: cfg.mode === "floating" }, hdr, dscEl, msgs, sWrap, ft);
       D.addEventListener("keydown", onKey);
       D.addEventListener("visibilitychange", onVis);
