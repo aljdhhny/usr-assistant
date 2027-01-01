@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ما الذي يجيب عليه المساعد — جامعة إقليم سبأ | Assistant Topics</title>
+  <link rel="stylesheet" href="./topics.css">
+</head>
+<body>
+  <header class="sticky-bar" role="banner">
+    <div class="sticky-inner">
+      <div class="brand-group">
+        <span class="brand-badge">USR</span>
+        <h1 id="page-heading">ما الذي يجيب عليه المساعد</h1>
+      </div>
+      <div class="header-actions">
+        <button id="lang-toggle" type="button" class="btn-lang">EN</button>
+        <a id="back-top-btn" href="./" class="btn-back">العودة إلى المساعد</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="topics-shell" id="topics-main">
+    <section class="hero-card">
+      <p id="hero-desc" class="hero-desc"></p>
+      <div id="hero-stats" class="hero-stats"></div>
+      <div class="controls-row">
+        <input id="topics-search" type="search" class="search-input" autocomplete="off">
+      </div>
+      <div id="category-pills" class="category-pills" role="tablist"></div>
+    </section>
+
+    <section id="topics-mount" class="topics-grid" aria-live="polite"></section>
+  </main>
+
+  <a id="back-floating-btn" href="./" class="floating-back">العودة إلى المساعد</a>
+
+  <script src="./config.js" defer></script>
+  <script src="./topics.js" defer></script>
+</body>
+</html>

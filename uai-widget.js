@@ -22,6 +22,7 @@
       mode: ga("data-mode", "floating").toLowerCase() === "page" ? "page" : "floating",
       tracking: ga("data-tracking", "false").toLowerCase() === "true",
       trackerSrc: ga("data-tracker-src"),
+      topicsUrl: ga("data-topics-url"),
       debug: ga("data-debug", "false").toLowerCase() === "true",
       container: ga("data-container"),
       nonce: ga("data-csp-nonce") || (sc && sc.nonce) || ""
@@ -35,6 +36,7 @@
         ph: "اكتب سؤالك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)", phMob: "اكتب سؤالك هنا...", send: "إرسال",
         disc: "الإجابات مستندة إلى المصادر الرسمية للجامعة وقد تتطلب التأكيد الرسمي.",
         welcome: "مرحباً بك في المساعد الجامعي الذكي لجامعة إقليم سبأ. اسألني عن الكليات والأقسام والمقررات والجداول أو اللوائح الأكاديمية.",
+        topicsBtn: "ما الذي يجيب عليه المساعد",
         suggTtl: "أسئلة مقترحة:", suggRefresh: "تحديث الأسئلة", suggRefreshLbl: "عرض أسئلة مقترحة أخرى من بنك الأسئلة",
         suggShow: "إظهار", suggHide: "إخفاء",
         typingFast: "جارٍ التحقق من بنك الأسئلة...", typing: "جاري البحث في المصادر...",
@@ -61,6 +63,7 @@
         ph: "Ask your question... (Enter to send, Shift+Enter for new line)", phMob: "Ask your question...", send: "Send",
         disc: "Answers come from official university sources and may require confirmation.",
         welcome: "Welcome to the University of Saba Region Smart Assistant. Ask about faculties, departments, courses, schedules, or academic regulations.",
+        topicsBtn: "What can the assistant answer?",
         suggTtl: "Suggested questions:", suggRefresh: "More questions", suggRefreshLbl: "Load different suggested questions from the Q&A bank",
         suggShow: "Show", suggHide: "Hide",
         typingFast: "Checking Q&A bank...", typing: "Searching indexed sources...",
@@ -294,6 +297,9 @@
       ".u-m.b .u-bb{background:#fff;color:#111827;border:1px solid var(--b);border-end-start-radius:4px}" +
       ".u-m.e .u-bb{background:#fef2f2;color:#7f1d1d;border:1px solid #fecaca}" +
       ".u-p{margin:0 0 6px}.u-p:last-child{margin-bottom:0}.u-ul{margin:4px 0 6px;padding-inline-start:20px}.u-a{color:#0b57d0;text-decoration:underline}" +
+      ".u-wrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.u-wtxt{flex:1 1 200px;min-width:0}" +
+      ".u-tbtn{display:inline-flex;align-items:center;gap:6px;background:#eaf2fd;color:var(--p);border:1px solid #b6ccea;border-radius:999px;padding:6px 13px;font:700 12.5px inherit;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s,border-color .15s}" +
+      ".u-tbtn:hover{background:var(--p);color:#fff;border-color:var(--p)}" +
       ".u-nt{margin-bottom:6px;padding:5px 8px;border-radius:6px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;font-size:12px}" +
       ".u-unap{margin-top:8px;padding:6px 9px;border-radius:6px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:12.5px;font-weight:700}" +
       ".u-apbd{display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:#ecfdf5;color:#15803d;border:1px solid #bbf7d0;font-size:11.5px;font-weight:600}" +
@@ -378,7 +384,24 @@
       clr(msgs);
       var wt = st.lang === "en" ? (st.wEn || tr("welcome")) : (st.wAr || tr("welcome"));
       var bb = el("div", { cls: "u-bb", dir: st.lang === "en" ? "ltr" : "rtl" });
-      bb.appendChild(rMd(wt));
+      var tUrl = cfg.topicsUrl || (cfg.mode === "page" ? "./topics.html" : "");
+      if (tUrl) {
+        var txtBox = el("div", { cls: "u-wtxt" });
+        txtBox.appendChild(rMd(wt));
+        var tBtn = el(
+          "a",
+          {
+            href: tUrl,
+            cls: "u-tbtn",
+            onClick: function () { trk("widget-open-topics"); }
+          },
+          ico(["M4 19.5A2.5 2.5 0 0 1 6.5 17H20", "M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"], 14),
+          el("span", { text: tr("topicsBtn") })
+        );
+        bb.appendChild(el("div", { cls: "u-wrow" }, txtBox, tBtn));
+      } else {
+        bb.appendChild(rMd(wt));
+      }
       msgs.appendChild(el("div", { cls: "u-m b" }, bb));
       renderSugg();
     };
