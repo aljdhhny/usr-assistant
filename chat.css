@@ -1,0 +1,76 @@
+/* Standalone Full-Page Chat Styles (FR-26) */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: "Segoe UI", Tahoma, Arial, system-ui, sans-serif;
+  background: #edf2f8;
+  color: #0f172a;
+}
+
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px;
+  gap: 10px;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #133b6e;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+
+.top-bar h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.top-bar a {
+  color: #dbeafe;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.top-bar a:hover { text-decoration: underline; }
+
+#chat-mount {
+  flex: 1;
+  min-height: 0;
+}
+
+.setup-box {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #78350f;
+  padding: 16px;
+  border-radius: 10px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.setup-box code {
+  background: rgba(120, 53, 15, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+  direction: ltr;
+  display: inline-block;
+}
+
+@media (max-width: 600px) {
+  .page-shell { padding: 0; gap: 0; }
+  .top-bar { border-radius: 0; }
+}
