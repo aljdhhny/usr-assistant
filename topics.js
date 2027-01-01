@@ -320,5 +320,42 @@
 
     syncChrome();
     loadTopics();
+
+    // Ephemeral live presence heartbeat for Topics page
+    if (cfg.apiBase && cfg.apiKey) {
+      var presenceId = (window.crypto && window.crypto.randomUUID)
+        ? window.crypto.randomUUID()
+        : ("t-" + Math.random().toString(36).slice(2) + Date.now().toString(36));
+      var baseEp = String(cfg.apiBase).replace(/\/+$/, "") + "/api/v1/chat/presence";
+      var sendTopicsPresence = function (statusStr) {
+        try {
+          window.fetch(baseEp, {
+            method: "POST",
+            keepalive: true,
+            credentials: "omit",
+            mode: "cors",
+            headers: { "Content-Type": "application/json", "X-API-Key": cfg.apiKey },
+            body: JSON.stringify({
+              presence_id: presenceId,
+              status: statusStr || "ACTIVE",
+              page: "TOPICS",
+              language: state.lang === "en" ? "en" : "ar",
+              viewport: String(window.innerWidth || 0) + "x" + String(window.innerHeight || 0),
+              questions_count: 0
+            })
+          }).catch(function () {});
+        } catch (_) {}
+      };
+      sendTopicsPresence("ACTIVE");
+      window.setInterval(function () {
+        if (document.visibilityState !== "hidden") sendTopicsPresence("ACTIVE");
+      }, 25000);
+      document.addEventListener("visibilitychange", function () {
+        sendTopicsPresence(document.visibilityState === "hidden" ? "IDLE" : "ACTIVE");
+      });
+      window.addEventListener("pagehide", function () {
+        sendTopicsPresence("LEFT");
+      });
+    }
   });
 })();

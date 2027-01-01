@@ -101,7 +101,9 @@
     var st = {
       lang: pickLang(), open: cfg.mode === "page", busy: false, booted: false, destroyed: false,
       loaded: false, hasMsg: false, maxLen: 1000, wAr: "", wEn: "", sugg: [], shownIds: [], suggBusy: false, suggCollapsed: false, cid: "", pendAsk: null, srcTimer: null,
-      lastRef: null, lastReplyAt: 0, dwellSentFor: "", capSentFor: "", askStartedAt: 0
+      lastRef: null, lastReplyAt: 0, dwellSentFor: "", capSentFor: "", askStartedAt: 0,
+      pid: (W.crypto && W.crypto.randomUUID) ? W.crypto.randomUUID() : ("p-" + Math.random().toString(36).slice(2) + Date.now().toString(36)),
+      qCount: 0, pTimer: null
     };
 
     var tr = function (k) { return (TXT[st.lang] && TXT[st.lang][k]) || TXT.ar[k] || k; };
@@ -147,6 +149,43 @@
       st.capSentFor = k;
       trk("widget-screenshot");
       sendSig("SCREENSHOT_OR_PRINT", st.lastRef, null);
+    };
+
+    var sendPresence = function (statusStr) {
+      if (!cfg.apiBase || !cfg.apiKey || !st.pid) return;
+      try {
+        var vp = String(W.innerWidth || 0) + "x" + String(W.innerHeight || 0);
+        W.fetch(cfg.apiBase + "/api/v1/chat/presence", {
+          method: "POST",
+          keepalive: true,
+          credentials: "omit",
+          mode: "cors",
+          headers: { "Content-Type": "application/json", "X-API-Key": cfg.apiKey },
+          body: JSON.stringify({
+            presence_id: st.pid,
+            status: statusStr || (st.busy ? "WAITING_ANSWER" : "ACTIVE"),
+            page: "CHAT",
+            language: st.lang === "en" ? "en" : "ar",
+            viewport: vp,
+            questions_count: st.qCount || 0
+          })
+        }).catch(function () {});
+      } catch (_) {}
+    };
+
+    var startPresence = function () {
+      if (st.pTimer || !cfg.apiBase || !cfg.apiKey) return;
+      sendPresence(D.visibilityState === "hidden" ? "IDLE" : "ACTIVE");
+      st.pTimer = W.setInterval(function () {
+        if (st.destroyed) return;
+        if (D.visibilityState !== "hidden") {
+          sendPresence(st.busy ? "WAITING_ANSWER" : "ACTIVE");
+        }
+      }, 25000);
+    };
+
+    var stopPresence = function () {
+      if (st.pTimer) { W.clearInterval(st.pTimer); st.pTimer = null; }
     };
 
     var wrapCanvasLines = function (ctx, text, maxW) {
@@ -954,11 +993,11 @@
         msgs.appendChild(el("div", { cls: "u-m u" }, el("div", { cls: "u-bb", dir: dirOf(q, st.lang), text: q })));
         scrollB();
       }
-      ta.value = ""; grow(); updCnt(); trk("widget-send"); st.askStartedAt = Date.now(); setBusy(true);
+      ta.value = ""; grow(); updCnt(); trk("widget-send"); st.qCount = (st.qCount || 0) + 1; st.askStartedAt = Date.now(); setBusy(true); sendPresence("WAITING_ANSWER");
       var body = { question: q, language: st.lang };
       if (st.cid) body.conversation_id = st.cid;
       api("/ask", { method: "POST", body: body }).then(function (d) {
-        st.askStartedAt = 0; setBusy(false);
+        st.askStartedAt = 0; setBusy(false); sendPresence(D.visibilityState === "hidden" ? "IDLE" : "ACTIVE");
         if (d && d.conversation_id) { st.cid = String(d.conversation_id); }
         var msgRef = (d && d.message_ref && d.message_ref.conversation_id && d.message_ref.seq_no) ? d.message_ref : null;
         if (msgRef) { st.lastRef = msgRef; st.lastReplyAt = Date.now(); st.dwellSentFor = ""; st.capSentFor = ""; }
@@ -995,7 +1034,7 @@
         msgs.appendChild(el("div", { cls: "u-m b" }, bb)); scrollB();
         ta.focus();
       }).catch(function (e) {
-        st.askStartedAt = 0; setBusy(false); var k = e && e.kind;
+        st.askStartedAt = 0; setBusy(false); sendPresence(D.visibilityState === "hidden" ? "IDLE" : "ACTIVE"); var k = e && e.kind;
         if (k === "auth") addErr(tr("eAuth"), null);
         else if (k === "rl") addErr(tr("eRl").replace("{s}", String(e.retryAfter || 30)), q);
         else if (k === "tmo") addErr(tr("eTmo"), q);
@@ -1042,10 +1081,22 @@
         } else {
           flushDwell();
         }
+        sendPresence("LEFT");
       } catch (_) {}
     };
     var onVis = function () {
-      if (D.visibilityState === "hidden") onLeave();
+      if (D.visibilityState === "hidden") {
+        if (st.busy && st.askStartedAt > 0) {
+          var waited = Date.now() - st.askStartedAt;
+          st.askStartedAt = 0;
+          sendSig("ABANDONED_WAIT", st.lastRef, waited);
+        } else {
+          flushDwell();
+        }
+        sendPresence("IDLE");
+      } else {
+        sendPresence(st.busy ? "WAITING_ANSWER" : "ACTIVE");
+      }
     };
     var onKeyUp = function (e) {
       try {
@@ -1111,6 +1162,7 @@
       }
       shadow.appendChild(root); par.appendChild(host);
       syncLang(); renderWelcome();
+      startPresence();
       if (cfg.mode === "page") loadInit();
       if (st.pendAsk) { var pq = st.pendAsk; st.pendAsk = null; if (cfg.mode === "floating") openP(); askQ(pq, false); }
     };
@@ -1119,7 +1171,7 @@
       open: function () { try { if (!st.booted) mount(); openP(); } catch (_) {} },
       close: function () { try { closeP(); } catch (_) {} },
       ask: function (t) { try { if (st.destroyed) return; var q = String(t || "").trim(); if (!q) return; if (!st.booted) { st.pendAsk = q; mount(); return; } if (cfg.mode === "floating" && !st.open) openP(); askQ(q, false); } catch (_) {} },
-      destroy: function () { try { st.destroyed = true; if (st.srcTimer) { W.clearTimeout(st.srcTimer); st.srcTimer = null; } D.removeEventListener("keydown", onKey); D.removeEventListener("visibilitychange", onVis); W.removeEventListener("pagehide", onLeave); W.removeEventListener("keyup", onKeyUp); W.removeEventListener("beforeprint", onBeforePrint); if (host && host.parentNode) host.parentNode.removeChild(host); host = shadow = root = lBtn = panel = null; } catch (_) {} }
+      destroy: function () { try { st.destroyed = true; stopPresence(); sendPresence("LEFT"); if (st.srcTimer) { W.clearTimeout(st.srcTimer); st.srcTimer = null; } D.removeEventListener("keydown", onKey); D.removeEventListener("visibilitychange", onVis); W.removeEventListener("pagehide", onLeave); W.removeEventListener("keyup", onKeyUp); W.removeEventListener("beforeprint", onBeforePrint); if (host && host.parentNode) host.parentNode.removeChild(host); host = shadow = root = lBtn = panel = null; } catch (_) {} }
     };
 
     var boot = function () { (W.requestIdleCallback || function (f) { W.setTimeout(f, 120); })(function () { try { mount(); } catch (_) {} }); };
