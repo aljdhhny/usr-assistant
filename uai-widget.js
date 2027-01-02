@@ -55,7 +55,7 @@
         retry: "إعادة المحاولة",
         eAuth: "الخدمة غير مهيأة حالياً. يرجى مراجعة مسؤول البوابة.",
         eSrv: "الخدمة غير متاحة مؤقتاً. يرجى المحاولة لاحقاً.",
-        eNet: "تعذر الاتصال بالخادم حالياً — قد يكون المساعد في استراحة صيانة مؤقتة، يرجى المحاولة بعد قليل.",
+        eNet: "⚠️ الخادم المحلي متوقف حالياً أو تعذر الاتصال به — يرجى المحاولة بعد تشغيل الخادم.",
         eTmo: "استغرق الرد وقتاً أطول من المعتاد. يمكنك إعادة المحاولة.",
         eRl: "تم تجاوز الحد المسموح للطلبات. يرجى الانتظار {s} ثانية ثم المحاولة مجدداً.",
         eShort: "يرجى كتابة سؤال من حرفين على الأقل.", eLong: "تجاوز السؤال الحد الأقصى ({max} حرف).", eFb: "تعذر إرسال التقييم حالياً."
@@ -85,7 +85,7 @@
         retry: "Retry",
         eAuth: "Service is not configured. Please contact the portal administrator.",
         eSrv: "Service temporarily unavailable. Please try again later.",
-        eNet: "Unable to reach the server right now — the assistant may be temporarily offline for maintenance. Please try again shortly.",
+        eNet: "⚠️ The local server is currently offline or unreachable — please try again once the server is running.",
         eTmo: "The request timed out. You can try again.",
         eRl: "Too many requests. Please wait {s} seconds and try again.",
         eShort: "Please enter at least 2 characters.", eLong: "Question exceeds maximum length ({max} chars).", eFb: "Unable to submit feedback right now."

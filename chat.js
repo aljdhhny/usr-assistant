@@ -1,7 +1,77 @@
 /* Standalone Full-Page Chat Bootstrap (zero inline scripts for strict CSP) */
 (function () {
   "use strict";
-  document.addEventListener("DOMContentLoaded", function () {
+
+  function loadFreshConfig(cb) {
+    var s = document.createElement("script");
+    s.src = "./config.js?t=" + String(Date.now());
+    s.async = false;
+    s.onload = function () { cb(); };
+    s.onerror = function () { cb(); };
+    document.head.appendChild(s);
+  }
+
+  function detectLang() {
+    try {
+      var saved = window.localStorage.getItem("uai_widget_lang");
+      if (saved === "en" || saved === "ar") return saved;
+    } catch (_) {}
+    return (document.documentElement.lang || "ar").toLowerCase().indexOf("en") === 0 ? "en" : "ar";
+  }
+
+  function setupOfflineBanner(apiBase) {
+    var banner = document.getElementById("server-status-banner");
+    if (!banner || !apiBase) return;
+    var healthUrl = String(apiBase).replace(/\/+$/, "") + "/api/v1/health";
+
+    function renderOffline(checking) {
+      var isEn = detectLang() === "en";
+      while (banner.firstChild) banner.removeChild(banner.firstChild);
+      var msg = document.createElement("span");
+      msg.textContent = isEn
+        ? "\u26a0\ufe0f The local server is currently offline — questions cannot be answered until the server is started."
+        : "\u26a0\ufe0f الخادم المحلي متوقف حالياً — لا يمكن الإجابة على الأسئلة حتى يتم تشغيل الخادم.";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "server-offline-retry";
+      btn.disabled = Boolean(checking);
+      btn.textContent = checking
+        ? (isEn ? "Checking..." : "جارٍ الفحص...")
+        : (isEn ? "Check again" : "إعادة الفحص");
+      btn.addEventListener("click", function () { checkHealth(true); });
+      banner.appendChild(msg);
+      banner.appendChild(btn);
+      banner.hidden = false;
+    }
+
+    function checkHealth(fromButton) {
+      if (fromButton) renderOffline(true);
+      var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = ctrl ? window.setTimeout(function () { ctrl.abort(); }, 6000) : null;
+      window.fetch(healthUrl, {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (resp) {
+        if (timer) window.clearTimeout(timer);
+        if (resp && resp.ok) {
+          banner.hidden = true;
+          while (banner.firstChild) banner.removeChild(banner.firstChild);
+        } else {
+          renderOffline(false);
+        }
+      }).catch(function () {
+        if (timer) window.clearTimeout(timer);
+        renderOffline(false);
+      });
+    }
+
+    checkHealth(false);
+  }
+
+  function boot() {
     var mount = document.getElementById("chat-mount");
     if (!mount) return;
     var cfg = window.UAI_WIDGET_CONFIG;
@@ -31,6 +101,9 @@
       mount.appendChild(box);
       return;
     }
+
+    setupOfflineBanner(cfg.apiBase);
+
     var backFile = /chat\.html$/i.test(window.location.pathname || "") ? "chat.html" : "./";
     var topicsUrl = "./topics.html?back=" + encodeURIComponent(backFile);
 
@@ -74,5 +147,9 @@
     }
 
     document.body.appendChild(s);
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadFreshConfig(boot);
   });
 })();

@@ -20,7 +20,7 @@
       loading: "جارٍ تحميل قائمة المواضيع المعتمدة...",
       empty: "لا توجد مواضيع مطابقة لعبارة البحث الحالية.",
       errConfig: "ملف الإعداد غير مكتمل. يرجى العودة إلى صفحة المحادثة.",
-      errNet: "تعذر تحميل المواضيع حالياً — تحقق من الاتصال أو حاول مجدداً.",
+      errNet: "⚠️ الخادم المحلي متوقف حالياً — تعذر تحميل قائمة المواضيع. يرجى المحاولة بعد تشغيل الخادم.",
       retry: "إعادة المحاولة"
     },
     en: {
@@ -39,7 +39,7 @@
       loading: "Loading covered university topics...",
       empty: "No topics match your current search.",
       errConfig: "Widget configuration is missing. Please return to the assistant page.",
-      errNet: "Unable to load topics right now. Please check your connection and retry.",
+      errNet: "⚠️ The local server is currently offline — unable to load topics. Please try again once the server is running.",
       retry: "Retry"
     }
   };
@@ -99,7 +99,16 @@
     return "ar";
   }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function loadFreshConfig(cb) {
+    var s = document.createElement("script");
+    s.src = "./config.js?t=" + String(Date.now());
+    s.async = false;
+    s.onload = function () { cb(); };
+    s.onerror = function () { cb(); };
+    document.head.appendChild(s);
+  }
+
+  function bootTopics() {
     var cfg = window.UAI_WIDGET_CONFIG || {};
     var backUrl = resolveBackUrl();
 
@@ -357,5 +366,9 @@
         sendTopicsPresence("LEFT");
       });
     }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadFreshConfig(bootTopics);
   });
 })();
